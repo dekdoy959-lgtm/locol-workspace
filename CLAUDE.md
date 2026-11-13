@@ -47,3 +47,7 @@ Setup: `SETUP-DEV.md` / `SETUP-NON.md`. Past review: `REVIEW-FINDINGS.md`.
 | Build (pre-commit only) | `npm run build` |
 | Lint | `npm run lint` |
 | Deploy | `git push` (auto) |
+
+
+## LOCOL Wiki
+Company-wide context (business lines, other projects, glossary, folder map): `~/Desktop/LOCOL/00_Wiki/index.md` · folder routing: `~/Desktop/LOCOL/00_INDEX.md`. Read when a task touches another project or company facts.
