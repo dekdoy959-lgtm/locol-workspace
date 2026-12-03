@@ -4,6 +4,36 @@
 
 ---
 
+## 2026-11-25 · Ops fix: Google login sent users to Sales Studio (Supabase Redirect URLs)
+
+**Symptom:** the user reported "the domain changed, it shows another system". Logging in with Google
+at `locol-workspace.vercel.app` succeeded, but users landed on `sales-web-one.vercel.app` (LOCOL Th ·
+Sales Studio) instead of the workspace.
+
+**Checked (not the cause):** the Vercel project `locol-workspace` still owns `locol-workspace.vercel.app`,
+and its production deployment is commit `46e2375` (2026-06-20, READY). The domain was not moved.
+
+**Cause:** this app shares one Supabase project with sales-web. Auth **Site URL** = sales-web, and
+`https://locol-workspace.vercel.app/**` was **not** in **Redirect URLs**. So the `redirectTo` from
+`AuthContext.tsx` (`${origin}/`) was rejected and Supabase fell back to the Site URL.
+
+**Fix (Supabase Dashboard → Authentication → URL Configuration):** added
+`https://locol-workspace.vercel.app/**` to Redirect URLs. It now has 3 entries: sales-web,
+`localhost:3000`, locol-workspace. Site URL was left unchanged. Verified: the Google OAuth request
+carries `redirect_to=https://locol-workspace.vercel.app/`, and the user confirmed the login lands in
+the workspace.
+
+**Rule going forward:** any new domain for this app (or a new app on the same Supabase project) needs
+its own Redirect URL entry, or its login will land on sales-web.
+
+**Update 2026-12-03:** the Vercel projects `locol-workspace` and `sales-web` were **deleted on
+2026-12-01** (owner-approved Vercel cleanup from another session; receipt in Notion WA-03
+`VERCEL-CLEANUP-20261201-01`). `locol-workspace.vercel.app` now returns 404 `DEPLOYMENT_NOT_FOUND`.
+The Supabase Redirect URL entry stays, so a redeploy on the same domain logs in correctly. A new
+domain needs its own entry.
+
+---
+
 ## 2026-06-20 · impeccable critique inbox run #2 → P3 bulk-select
 
 Re-ran `/impeccable critique inbox` after the P1/P2 fixes → **31/40 (+3)** (Visibility 4, Consistency
